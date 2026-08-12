@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⊢ Reasoning Toolkit — CE 474 Logic of Computer Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="chalk-noise"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="turnstile">⊢</span>
+    <div class="brand-text">
+      <h1>Intelligent Logic Verification &amp; Automated Reasoning Toolkit</h1>
+      <p>CE&nbsp;474 · Logic of Computer Science · University of Mines and Technology</p>
+    </div>
+  </div>
+  <div class="status-row" id="status-row">
+    <span class="status-chip" data-state="idle">⊢ ready</span>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <button class="nav-item active" data-module="truthtable"><span class="nav-num">01</span>Truth Table Generator</button>
+    <button class="nav-item" data-module="equivalence"><span class="nav-num">02</span>Equivalence Checker</button>
+    <button class="nav-item" data-module="cnf"><span class="nav-num">03</span>CNF Converter</button>
+    <button class="nav-item" data-module="resolution"><span class="nav-num">04</span>Resolution Prover</button>
+    <button class="nav-item" data-module="sat"><span class="nav-num">05</span>SAT Solver</button>
+    <button class="nav-item" data-module="predicate"><span class="nav-num">06</span>Predicate Translator</button>
+    <button class="nav-item" data-module="proof"><span class="nav-num">07</span>Proof Assistant</button>
+    <button class="nav-item" data-module="about"><span class="nav-num">08</span>Architecture</button>
+
+    <div class="sidebar-legend">
+      <p class="legend-title">Symbol key</p>
+      <ul>
+        <li><code>~</code> not</li>
+        <li><code>^</code> and</li>
+        <li><code>v</code> or</li>
+        <li><code>-&gt;</code> implies</li>
+        <li><code>&lt;-&gt;</code> iff</li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+
+    <!-- 01 TRUTH TABLE -->
+    <section class="module active" id="module-truthtable">
+      <div class="module-head">
+        <h2><span class="eyebrow">Module 01</span>Truth Table Generator</h2>
+        <p>Enter a propositional formula. Every variable's every combination of truth values is enumerated automatically.</p>
+      </div>
+      <div class="panel form-panel">
+        <label for="tt-formula">Formula</label>
+        <input id="tt-formula" class="mono-input" type="text" value="(P -> Q) ^ (Q -> R)" placeholder="e.g. (P -> Q) ^ (Q -> R)">
+        <button class="run-btn" onclick="runTruthTable()">Generate table ⊢</button>
+      </div>
+      <div class="panel result-panel" id="tt-result"></div>
+    </section>
+
+    <!-- 02 EQUIVALENCE -->
+    <section class="module" id="module-equivalence">
+      <div class="module-head">
+        <h2><span class="eyebrow">Module 02</span>Logical Equivalence Checker</h2>
+        <p>Two formulas are equivalent when they agree on every row of the truth table.</p>
+      </div>
+      <div class="panel form-panel">
+        <label for="eq-formula1">Formula A</label>
+        <input id="eq-formula1" class="mono-input" type="text" value="P -> Q" placeholder="e.g. P -> Q">
+        <label for="eq-formula2">Formula B</label>
+        <input id="eq-formula2" class="mono-input" type="text" value="~P v Q" placeholder="e.g. ~P v Q">
+        <button class="run-btn" onclick="runEquivalence()">Check equivalence ⊢</button>
+      </div>
+      <div class="panel result-panel" id="eq-result"></div>
+    </section>
+
+    <!-- 03 CNF -->
+    <section class="module" id="module-cnf">
+      <div class="module-head">
+        <h2><span class="eyebrow">Module 03</span>CNF Converter</h2>
+        <p>Eliminates <code>&lt;-&gt;</code> and <code>-&gt;</code>, pushes negation inward (De Morgan), then distributes <code>v</code> over <code>^</code>.</p>
+      </div>
+      <div class="panel form-panel">
+        <label for="cnf-formula">Formula</label>
+        <input id="cnf-formula" class="mono-input" type="text" value="(P -> Q)" placeholder="e.g. (P -> Q)">
+        <button class="run-btn" onclick="runCNF()">Convert to CNF ⊢</button>
+      </div>
+      <div class="panel result-panel" id="cnf-result"></div>
+    </section>
+
+    <!-- 04 RESOLUTION -->
+    <section class="module" id="module-resolution">
+      <div class="module-head">
+        <h2><span class="eyebrow">Module 04</span>Resolution Theorem Prover</h2>
+        <p>Enter one premise per line. The negated conclusion is added and resolution searches for the empty clause (⊥).</p>
+      </div>
+      <div class="panel form-panel">
+        <label for="res-premises">Premises (one per line)</label>
+        <textarea id="res-premises" class="mono-input" rows="4">P -> Q
+Q -> R</textarea>
+        <label for="res-conclusion">Conclusion</label>
+        <input id="res-conclusion" class="mono-input" type="text" value="P -> R" placeholder="e.g. P -> R">
+        <button class="run-btn" onclick="runResolution()">Run resolution ⊢</button>
+      </div>
+      <div class="panel result-panel" id="res-result"></div>
+    </section>
+
+    <!-- 05 SAT -->
+    <section class="module" id="module-sat">
+      <div class="module-head">
+        <h2><span class="eyebrow">Module 05</span>SAT Solver (DPLL)</h2>
+        <p>Determines satisfiability via unit propagation, pure-literal elimination, and backtracking search.</p>
+      </div>
+      <div class="panel form-panel">
+        <label for="sat-formula">Formula</label>
+        <input id="sat-formula" class="mono-input" type="text" value="(P v Q) ^ (~P v Q) ^ (P v ~Q)" placeholder="e.g. (P v Q) ^ (~P v ~Q)">
+        <button class="run-btn" onclick="runSAT()">Solve ⊢</button>
+      </div>
+      <div class="panel result-panel" id="sat-result"></div>
+    </section>
+
+    <!-- 06 PREDICATE -->
+    <section class="module" id="module-predicate">
+      <div class="module-head">
+        <h2><span class="eyebrow">Module 06</span>Predicate Logic Translator</h2>
+        <p>Rule-based translation of simple English sentences. Supported patterns: <em>Every X …</em>, <em>Some X …</em>, <em>No X …</em>, <em>X is Y</em>.</p>
+      </div>
+      <div class="panel form-panel">
+        <label for="pred-sentence">English statement</label>
+        <input id="pred-sentence" class="mono-input" type="text" value="Every student passed Logic." placeholder="e.g. Every student passed Logic.">
+        <button class="run-btn" onclick="runPredicate()">Translate ⊢</button>
+      </div>
+      <div class="panel result-panel" id="pred-result"></div>
+    </section>
+
+    <!-- 07 PROOF ASSISTANT -->
+    <section class="module" id="module-proof">
+      <div class="module-head">
+        <h2><span class="eyebrow">Module 07</span>Proof Assistant</h2>
+        <p>Choose a proof strategy. Contrapositive requires the conclusion to be a single implication <code>A -&gt; B</code>.</p>
+      </div>
+      <div class="panel form-panel">
+        <label for="proof-premises">Premises (one per line, optional for contrapositive)</label>
+        <textarea id="proof-premises" class="mono-input" rows="4">P -> Q
+Q -> R</textarea>
+        <label for="proof-conclusion">Conclusion</label>
+        <input id="proof-conclusion" class="mono-input" type="text" value="P -> R" placeholder="e.g. P -> R">
+        <label for="proof-method">Proof strategy</label>
+        <select id="proof-method" class="mono-input">
+          <option value="resolution">Proof by contradiction (resolution refutation)</option>
+          <option value="truthtable">Direct proof (truth-table entailment)</option>
+          <option value="contrapositive">Proof by contrapositive</option>
+        </select>
+        <button class="run-btn" onclick="runProof()">Construct proof ⊢</button>
+      </div>
+      <div class="panel result-panel" id="proof-result"></div>
+    </section>
+
+    <!-- 08 ABOUT / ARCHITECTURE -->
+    <section class="module" id="module-about">
+      <div class="module-head">
+        <h2><span class="eyebrow">Module 08</span>System Architecture</h2>
+        <p>How a formula travels from the input box to a verified result.</p>
+      </div>
+      <div class="panel arch-panel">
+        <div class="arch-flow">
+          <div class="arch-node"><span>User Input</span><small>formula / sentence</small></div>
+          <div class="arch-arrow">⊢</div>
+          <div class="arch-node"><span>Tokenizer</span><small>regex lexer</small></div>
+          <div class="arch-arrow">⊢</div>
+          <div class="arch-node"><span>Recursive-Descent Parser</span><small>builds AST</small></div>
+          <div class="arch-arrow">⊢</div>
+          <div class="arch-node"><span>Reasoning Engine</span><small>eval / CNF / DPLL / resolution</small></div>
+          <div class="arch-arrow">⊢</div>
+          <div class="arch-node"><span>Flask JSON API</span><small>/api/*</small></div>
+          <div class="arch-arrow">⊢</div>
+          <div class="arch-node"><span>Result Display</span><small>tables, traces, verdicts</small></div>
+        </div>
+        <p class="arch-note">Backend: pure Python (no external logic libraries) — tokenizer, parser, evaluator, CNF transformer, DPLL SAT solver, and resolution refutation prover all implemented from first principles in <code>logic_engine.py</code>. Frontend: static HTML / CSS / vanilla JavaScript communicating over a small Flask JSON API.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <p>Group Project 2 — Logic of Computer Science · UMaT · Backend: Python (Flask) · Frontend: HTML &amp; CSS</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
